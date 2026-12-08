@@ -1,6 +1,7 @@
 from flask import request, render_template, redirect, url_for
 
 from flask_admin import Admin
+from flask_admin.form import SecureForm
 from website.models import News, BlogPost
 from website.connection import db
 from flask_login import LoginManager, login_user, logout_user
@@ -26,9 +27,10 @@ def setup_admin(app):
 
     @app.route("/login", methods=['GET', 'POST'])
     def login():
+        form = SecureForm(request.form)  # only carries the CSRF token
         if request.method == 'GET':
-            return render_template('login.html')
-        elif request.method == 'POST':
+            return render_template('login.html', form=form)
+        elif request.method == 'POST' and form.validate():
             # handle hardcoded user login
             username = request.form['username']
             password = request.form['password']
@@ -37,7 +39,7 @@ def setup_admin(app):
                 login_user(User(username))
                 return  redirect(url_for('admin.index'))
 
-        return render_template('login.html', error=True)
+        return render_template('login.html', form=form, error=True)
 
     @app.route("/logout")
     def logout():
