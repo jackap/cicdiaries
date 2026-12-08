@@ -4,7 +4,6 @@ stages:
   - install
   - test
   - containerize
-  - container-test
   - deploy
   - notify
 
@@ -40,32 +39,21 @@ containerize:
     - echo "Build, tag and push the image" && false
 
 
-container-test:
-  stage: container-test
-  image: docker:latest
-
-  services:
-    - docker:dind 
-  script:
-    echo "login to the registry and use docker-compose to test that the application works" || false
-  after_script:
-    echo "delete all services and orphans containers" || false
-
-
 deploy:
   stage: deploy
   image:
     name: alpine/kubectl:latest
     entrypoint: [""]
   script:
-    - kubectl config use-context $KUBE_CONTEXT
-    - kubectl get secret regcred -n $USERNAME >/dev/null 2>&1  || kubectl create secret docker-registry regcred -n $USERNAME --docker-server=$CI_REGISTRY --docker-username=$EMAIL --docker-password=$REGISTRY_TOKEN --docker-email=$EMAIL
-    - kubectl apply -f k8s.yaml -n $USERNAME
+    - kubectl config use-context "$CI_PROJECT_PATH:k8s-agent"
+    - kubectl create secret docker-registry regcred -n "$NAMESPACE" --docker-server="$CI_REGISTRY" --docker-username="$REGISTRY_USER" --docker-password="$REGISTRY_TOKEN" --dry-run=client -o yaml | kubectl apply -f -
+    - kubectl apply -f k8s.yaml -n "$NAMESPACE"
 
   variables:
-    KUBE_CONTEXT: "<your_group>/cloud-security-lab:k8s-agent"
+    NAMESPACE: "<your_username>"
 
 
+# Bonus (optional): Telegram notifications
 notify-success:
   stage: notify
   image: curlimages/curl:latest
