@@ -20,25 +20,25 @@ JS_LINK_TEMPLATE = '<script src="%s"></script>'
 JS_CDN_LINK = JS_LINK_TEMPLATE % (CDN_PREFIX + JS)
 
 JS_LOAD = """<script>
-var simplemde = new SimpleMDE();
+var simplemde = new SimpleMDE({ forceSync: true });
 </script>
 """
 
 JS_LOAD_IIFE = """<script>
 (function () {
-  var simplemde = new SimpleMDE();
+  var simplemde = new SimpleMDE({ forceSync: true });
 })();
 </script>
 """
 
 JS_LOAD_WITH_ID = """<script>
-var simplemde = new SimpleMDE({ element: document.getElementById("%s") });
+var simplemde = new SimpleMDE({ element: document.getElementById("%s"), forceSync: true });
 </script>
 """
 
 JS_LOAD_WITH_ID_IIFE = """<script>
 (function () {
-    var simplemde = new SimpleMDE({ element: document.getElementById("%s") });
+    var simplemde = new SimpleMDE({ element: document.getElementById("%s"), forceSync: true });
 })();
 </script>
 """

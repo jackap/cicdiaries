@@ -18,6 +18,19 @@ test:
   script:
    - echo "Load the installed dependencies from cache and test the code" && false
 
+sbom:
+  stage: test
+  needs: [test]
+  image:
+    name: anchore/syft:v1.57.2-debug  # the non-debug image has no shell
+    entrypoint: [""]
+  script:
+    - /syft scan dir:. --source-name "$CI_PROJECT_NAME" --source-version "$CI_COMMIT_SHORT_SHA" -o table -o spdx-json=sbom.spdx.json
+  artifacts:
+    paths:
+      - sbom.spdx.json
+    expire_in: 30 days
+
 containerize:
   stage: containerize
   image: docker:latest
