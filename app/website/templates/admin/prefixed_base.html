@@ -1,0 +1,6 @@
+{% extends 'admin/base.html' %}
+
+{# Flask-Admin links the brand to the raw ADMIN_URL, which misses the SCRIPT_NAME prefix #}
+{% block brand %}
+<a class="navbar-brand" href="{{ url_for('admin.index') }}">{{ admin_view.admin.name }}</a>
+{% endblock %}

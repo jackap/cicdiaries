@@ -12,6 +12,7 @@ def setup_admin(app):
     SimpleMDE(app)
     admin = Admin(app, 'Blog Admin',
                   template_mode='bootstrap3',
+                  base_template='admin/prefixed_base.html',
                           index_view=MyAdminIndexView(url=os.environ.get('ADMIN_URL')))
     admin.add_view(NewsView(News, db.session, endpoint='_news'))
     admin.add_view(BlogView(BlogPost, db.session, endpoint='_blog'))
