@@ -20,7 +20,9 @@ class NewsView(ModelView):
 class BlogView(ModelView):
     def is_accessible(self):
         return current_user.is_authenticated
-    
+
+    # Set by the database; an empty field in the form fails validation
+    form_excluded_columns = ['created_at']
     edit_template = 'admin/edit.html'
     create_template = 'admin/create.html'
 
